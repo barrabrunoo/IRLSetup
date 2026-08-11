@@ -72,3 +72,49 @@ Para garantir que **apenas você** consiga controlar o sistema:
    ```bash
    git clone [https://github.com/barrabrunoo/IRLSetup.git](https://github.com/barrabrunoo/IRLSetup.git)
    cd IRLSetup
+
+
+## 🪟 Instalação no Windows
+
+1.  Abra o menu Iniciar, digite PowerShell, clique com o botão direito nele e escolha Executar como Administrador.
+
+2.  Execute o comando abaixo para liberar a execução de scripts no PowerShell (caso necessário):
+
+### Powershell
+
+    Set-ExecutionPolicy Unrestricted -Scope Process
+
+3. Navegue até a pasta onde você baixou os arquivos do projeto:
+
+    cd C:\caminho\para\sua-pasta
+
+4. Execute o script de instalação do Windows:
+
+    .\setup.ps1
+
+5. Autentique o Tailscale abrindo o aplicativo instalado no menu Iniciar.
+
+
+## ⚙️ Primeira Execução e Configuração
+
+Ao executar o script IRLManager.py pela primeira vez, ele exibirá um assistente interativo no terminal perguntando suas configurações:
+
+--- 🛠️ CONFIGURAÇÃO INICIAL DO SISTEMA ---
+1. Digite o TOKEN do Bot do Telegram: 123456789:ABC...
+2. Digite o seu CHAT ID do Telegram: 6905990970
+3. IP do OBS WebSocket [padrão: localhost]: 
+4. Porta do OBS WebSocket [padrão: 4455]: 
+5. Senha do OBS WebSocket: sua_senha_aqui
+6. Nome da Cena Principal/Estrada [padrão: IRL]: 
+7. Nome da Cena de Sinal Fraco [padrão: LOW SIGNAL]: 
+...
+
+### 🎮 Comandos do Bot do Telegram
+
+ Envie esses comandos no chat privado com o bot que você criou:
+Comando	Descrição
+/start	Coloca a cena de abertura, inicia a transmissão no OBS e, após 2 minutos, muda automaticamente para a cena da câmera de rua.
+/stop	Coloca a cena final, aguarda 2 minutos e encerra a transmissão no OBS com segurança.
+## 🛡️ Segurança
+
+## O arquivo config.json contém suas credenciais e senhas privadas. Nunca envie o arquivo config.json para o GitHub ou compartilhe com terceiros!
