@@ -21,7 +21,7 @@ else
     echo "ℹ️ Tailscale já está instalado."
 fi
 
-# 3. INSTALAÇÃO DO MEDIAMTX
+# 3. INSTALAÇÃO E CONFIGURAÇÃO DO MEDIAMTX (COM API ATIVADA)
 echo -e "\n[3/5] Instalando e configurando o MediaMTX..."
 ARCH=$(uname -m)
 case $ARCH in
@@ -41,6 +41,35 @@ wget -q --show-progress "$DOWNLOAD_URL" -O /tmp/mediamtx.tar.gz
 sudo mkdir -p /opt/mediamtx
 sudo tar -xzf /tmp/mediamtx.tar.gz -C /opt/mediamtx
 rm /tmp/mediamtx.tar.gz
+
+# Gera o arquivo mediamtx.yml padrão rodando o executável rapidamente (se não existir)
+if [ ! -f "/opt/mediamtx/mediamtx.yml" ]; then
+    echo "📄 Gerando arquivo de configuração padrão..."
+    sudo /opt/mediamtx/mediamtx & 
+    PID=$!
+    sleep 2
+    kill $PID 2>/dev/null || true
+fi
+
+# Injeta/Corrige as configurações para habilitar a API automaticamente
+echo "⚙️ Habilitando API do MediaMTX no arquivo mediamtx.yml..."
+CONFIG_FILE="/opt/mediamtx/mediamtx.yml"
+
+if [ -f "$CONFIG_FILE" ]; then
+    # Habilita a API (api: yes)
+    if grep -q "^api:" "$CONFIG_FILE"; then
+        sudo sed -i 's/^api:.*/api: yes/' "$CONFIG_FILE"
+    else
+        echo "api: yes" | sudo tee -a "$CONFIG_FILE" > /dev/null
+    fi
+
+    # Garante o endereço da API (127.0.0.1:9997)
+    if grep -q "^apiAddress:" "$CONFIG_FILE"; then
+        sudo sed -i 's|^apiAddress:.*|apiAddress: 127.0.0.1:9997|' "$CONFIG_FILE"
+    else
+        echo "apiAddress: 127.0.0.1:9997" | sudo tee -a "$CONFIG_FILE" > /dev/null
+    fi
+fi
 
 # Cria o serviço systemd para o MediaMTX
 sudo bash -c 'cat <<EOF > /etc/systemd/system/mediamtx.service
@@ -62,7 +91,7 @@ EOF'
 sudo systemctl daemon-reload
 sudo systemctl enable mediamtx.service
 sudo systemctl restart mediamtx.service
-echo "✅ MediaMTX instalado e configurado como serviço."
+echo "✅ MediaMTX instalado, configurado com API ativa (127.0.0.1:9997) e iniciado."
 
 # 4. CONFIGURAÇÃO DO AMBIENTE PYTHON E DEPENDÊNCIAS
 echo -e "\n[4/5] Configurando ambiente virtual e dependências Python..."
@@ -72,7 +101,8 @@ fi
 
 source venv/bin/activate
 pip install --upgrade pip
-pip install pyTelegramBotAPI obs-websocket-py
+# Incluído 'requests' para consumo da API do MediaMTX
+pip install pyTelegramBotAPI obs-websocket-py requests
 
 # 5. CONFIGURAÇÃO DO SERVIÇO DO PROGRAMA
 echo -e "\n[5/5] Criando serviço systemd para o Bot do Telegram/OBS..."
@@ -88,7 +118,7 @@ After=network.target mediamtx.service
 Type=simple
 User=${USER}
 WorkingDirectory=${WORKING_DIR}
-ExecStart=${WORKING_DIR}/venv/bin/python ${WORKING_DIR}/main.py
+ExecStart=${WORKING_DIR}/venv/bin/python ${WORKING_DIR}/IRLManager.py
 Restart=always
 RestartSec=5
 
